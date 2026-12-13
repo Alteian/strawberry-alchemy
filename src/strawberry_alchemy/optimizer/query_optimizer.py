@@ -1,5 +1,4 @@
 import logging
-import os
 import time
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, field
@@ -53,13 +52,6 @@ class QueryResult:
     total_count: int = 0
 
 
-_ANALYZER_ENABLED = os.environ.get("QUERY_ANALYZER_ENABLED", None)
-
-
-def _create_analyzer() -> QueryAnalyzer:
-    return QueryAnalyzer(log_level=logging.INFO)
-
-
 @lru_cache(maxsize=512)
 def _cached_model_attributes(model: Hashable) -> dict[str, Any]:
     model_cls = cast("type[Any]", model)
@@ -78,14 +70,10 @@ class QueryOptimizer:
         self.info = info
         self.session = session
         self.access_filters: dict[type[Any], type[AccessControlFilter] | AccessControlFilter] = {}
-        self.analyzer: QueryAnalyzer | None
+        # Explicit analyzer → per-request / global analytics config → QUERY_ANALYZER_ENABLED.
+        from strawberry_alchemy.analytics.config import resolve_analyzer_for_info
 
-        if analyzer is not None:
-            self.analyzer = analyzer
-        elif _ANALYZER_ENABLED:
-            self.analyzer = _create_analyzer()
-        else:
-            self.analyzer = None
+        self.analyzer: QueryAnalyzer | None = resolve_analyzer_for_info(info, explicit=analyzer)
 
         self._register_default_filters()
 

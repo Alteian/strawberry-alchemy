@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-13
+
+### Added
+
+- **Analytics connectors** — `LoggingConnector`, `CallbackConnector`,
+  `CompositeConnector`, `OpenTelemetryConnector` (`pip install
+  'strawberry-alchemy[otel]'`), plus `AnalyticsConnector` Protocol.
+- **`configure_analytics` / `clear_analytics`** — process-wide analytics config
+  consumed by `QueryOptimizer`.
+- **`AlchemyAnalyticsExtension`** — Strawberry `SchemaExtension` that enables
+  per-request analyzer wiring; optional `extensions.alchemyAnalytics` payload.
+- Env **`STRAWBERRY_ALCHEMY_ANALYTICS`** (alongside legacy `QUERY_ANALYZER_ENABLED`).
+
+### Docs
+
+- New [Analytics and extensions](docs/analytics.md) guide; roadmap / API updates.
+
 ## [0.10.0] — 2026-12-13
 
 ### Added

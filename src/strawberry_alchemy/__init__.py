@@ -2,9 +2,20 @@ from importlib.metadata import version as _version
 
 __version__ = _version("strawberry-alchemy")
 
+from strawberry_alchemy.analytics import (
+    AnalyticsConnector,
+    AnalyticsSettings,
+    CallbackConnector,
+    CompositeConnector,
+    LoggingConnector,
+    OpenTelemetryConnector,
+    clear_analytics,
+    configure_analytics,
+)
 from strawberry_alchemy.context import AlchemyContext
 from strawberry_alchemy.enums import Ordering
 from strawberry_alchemy.exceptions import NotFoundError
+from strawberry_alchemy.extensions import AlchemyAnalyticsExtension
 from strawberry_alchemy.filtering import (
     AccessControlFilter,
     BooleanFilter,
@@ -104,8 +115,13 @@ from strawberry_alchemy.utils import (
 __all__ = (
     "__version__",
     "AccessControlFilter",
+    "AlchemyAnalyticsExtension",
     "AlchemyContext",
+    "AnalyticsConnector",
+    "AnalyticsSettings",
     "AnnotateAncestry",
+    "CallbackConnector",
+    "CompositeConnector",
     "AnnotateAnyExists",
     "AnnotateCount",
     "AnnotateCustom",
@@ -136,12 +152,14 @@ __all__ = (
     "JSONFilter",
     "LeafSelection",
     "ListResult",
+    "LoggingConnector",
     "MaxItems",
     "ModelRegistryLike",
     "NestedListResult",
     "NodeConfig",
     "NotFoundError",
     "ObjectAccessPermission",
+    "OpenTelemetryConnector",
     "OptimizedListConnection",
     "Ordering",
     "OwnerPermission",
@@ -162,7 +180,9 @@ __all__ = (
     "UserLike",
     "apply_rls_context",
     "camel_to_snake",
+    "clear_analytics",
     "clear_rls_context",
+    "configure_analytics",
     "connection_field",
     "extract_at_path",
     "extract_global_ids_from_info",

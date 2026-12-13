@@ -23,10 +23,11 @@ for the full history. Highlights:
 - **0.10.0** — Relay/`resolve_nodes` correctness; `node_field` / `list_field` /
   `connection_field`; `@filter_input` / `order_input`; `AlchemyContext`; safer
   list/connection defaults; honest `totalCount`
+- **0.11.0** — Analytics connectors (logging / callback / composite / OTel),
+  `configure_analytics`, `AlchemyAnalyticsExtension` SchemaExtension
 
 ## Later
 
-- Optional OpenTelemetry auto-instrumentation beyond the `on_report` callback
 - Full SQLAlchemy-model → Filter input codegen
 - More Relay cursor edge-case and permissions mutation e2e coverage as consumers
   surface gaps

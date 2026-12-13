@@ -158,8 +158,9 @@ See [Recipes](recipes.md#custom-order-columns).
 
 ## `QueryAnalyzer`
 
-Optional diagnostics. Enable with env `QUERY_ANALYZER_ENABLED=1`, or pass an
-instance:
+Optional diagnostics. Prefer the production path in
+[Analytics and extensions](analytics.md) (`configure_analytics`,
+`AlchemyAnalyticsExtension`, connectors). Low-level:
 
 ```python
 from strawberry_alchemy import QueryAnalyzer, QueryOptimizer
@@ -171,8 +172,9 @@ analyzer = QueryAnalyzer(
 optimizer = QueryOptimizer(info, session, analyzer=analyzer)
 ```
 
-`QueryReport` exposes `.summary()` / `.as_dict()` for logging or OpenTelemetry
-export via `on_report`.
+Env `STRAWBERRY_ALCHEMY_ANALYTICS=1` or `QUERY_ANALYZER_ENABLED=1` still enables
+a logging analyzer when no extension/config is present. `QueryReport` exposes
+`.summary()` / `.as_dict()` for custom exporters.
 
 ## Selection-tree helpers
 

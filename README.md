@@ -38,6 +38,7 @@ CRUD repositories, row-level ACL, permissions helpers, and mapping utilities.
 - Async repositories with deletion reports, cascade hooks, optional soft-delete
 - Row-level `AccessControlFilter` (+ per-edge `RelationAccessFilter`) and optional Postgres RLS GUCs
 - Field factories (`node_field` / `list_field` / `connection_field`), `@filter_input`, `order_input`
+- Analytics connectors + `AlchemyAnalyticsExtension` (optional OpenTelemetry extra)
 
 ## Installation
 

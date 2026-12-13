@@ -28,6 +28,21 @@ print(strawberry_alchemy.__version__)
 |---|---|
 | `AlchemyContext` | Protocol: `get_session()`, `db_execution_lock` (+ `identity`/`user` for ACL) |
 
+## Analytics and extensions
+
+| Symbol | Description |
+|---|---|
+| `AlchemyAnalyticsExtension` | Strawberry `SchemaExtension` for per-request optimizer analytics |
+| `configure_analytics` / `clear_analytics` | Process-wide connector wiring |
+| `AnalyticsSettings` | Enabled flag, connector, response collection |
+| `AnalyticsConnector` | Protocol: `emit(QueryReport)` |
+| `LoggingConnector` | Logger sink |
+| `CallbackConnector` | Callback sink |
+| `CompositeConnector` | Fan-out sink |
+| `OpenTelemetryConnector` | OTel span attributes (`[otel]` extra) |
+
+See [Analytics and extensions](analytics.md).
+
 ## Types
 
 | Symbol | Description |
