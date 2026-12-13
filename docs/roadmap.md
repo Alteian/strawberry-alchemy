@@ -25,6 +25,7 @@ for the full history. Highlights:
   list/connection defaults; honest `totalCount`
 - **0.11.0** — Analytics connectors (logging / callback / composite / OTel),
   `configure_analytics`, `AlchemyAnalyticsExtension` SchemaExtension
+- **0.12.0** — DDD / CQRS / Hexagonal / SPLE helpers, decorators, preparation
 
 ## Later
 

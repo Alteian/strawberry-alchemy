@@ -43,6 +43,20 @@ print(strawberry_alchemy.__version__)
 
 See [Analytics and extensions](analytics.md).
 
+## Architecture / decorators / preparation
+
+| Symbol | Description |
+|---|---|
+| `AggregateRoot` / `DomainEvent` | DDD event collection |
+| `MessageBus` / `@command_handler` / `@query_handler` | In-process CQRS |
+| `UnitOfWork` / `AdapterContext` / `Port` | Hexagonal session + context |
+| `FeatureRegistry` / `ExtensionPoint` / `@feature_required` | SPLE variability |
+| `Ok` / `Err` / `Result` / `DomainError` / `MutationOutcome` | Typed outcomes |
+| `@transactional` / `@with_db_lock` / `@after_write_resolve` | Boundary decorators |
+| `prepare_command` / `prepare_mutation` / `resolve_actor` | GraphQL → use-case prep |
+
+See [Architecture](architecture.md).
+
 ## Types
 
 | Symbol | Description |

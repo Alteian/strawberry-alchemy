@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-13
+
+### Added
+
+- **Architecture package** — DDD (`AggregateRoot`, `DomainEvent`), CQRS
+  (`MessageBus`, `@command_handler` / `@query_handler`), Hexagonal
+  (`UnitOfWork`, `AdapterContext`, port markers), SPLE (`FeatureRegistry`,
+  `ExtensionPoint`, `@feature_required`), and typed `Result` / `MutationOutcome`
+  / `DomainError` helpers.
+- **Decorators** — `@transactional`, `@with_db_lock`, `@after_write_resolve`.
+- **Preparation** — `prepare_command`, `prepare_mutation`, `resolve_actor`,
+  `PreparedMutation` for GraphQL → application-layer handoff.
+
+### Docs
+
+- New [Architecture](docs/architecture.md) guide.
+
 ## [0.11.0] — 2026-12-13
 
 ### Added

@@ -39,6 +39,7 @@ CRUD repositories, row-level ACL, permissions helpers, and mapping utilities.
 - Row-level `AccessControlFilter` (+ per-edge `RelationAccessFilter`) and optional Postgres RLS GUCs
 - Field factories (`node_field` / `list_field` / `connection_field`), `@filter_input`, `order_input`
 - Analytics connectors + `AlchemyAnalyticsExtension` (optional OpenTelemetry extra)
+- DDD / CQRS / Hexagonal / SPLE helpers, decorators, and mutation preparation
 
 ## Installation
 

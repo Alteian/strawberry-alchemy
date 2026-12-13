@@ -34,6 +34,7 @@ nav:
   - Queries: queries.md
   - Utility resolvers: utility-resolvers.md
   - Analytics and extensions: analytics.md
+  - Architecture: architecture.md
   - Filtering: filtering.md
   - Query optimizer: query-optimizer.md
   - Mapping and schema: mapping-and-schema.md

@@ -72,6 +72,7 @@ wrapping patterns (project repositories, tenancy, custom order) live in
 - [Queries](queries.md)
 - [Utility resolvers](utility-resolvers.md) — field factories, filter/order helpers, `AlchemyContext`
 - [Analytics and extensions](analytics.md) — connectors, OTel, `AlchemyAnalyticsExtension`
+- [Architecture](architecture.md) — DDD / CQRS / Hexagonal / SPLE helpers
 - [Filtering](filtering.md)
 - [Query optimizer](query-optimizer.md)
 - [Mapping and schema](mapping-and-schema.md)
