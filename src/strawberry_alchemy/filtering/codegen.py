@@ -29,7 +29,9 @@ from strawberry_alchemy.filtering.inputs import (
     BooleanFilter,
     DateFilter,
     DateTimeFilter,
+    DecimalFilter,
     EnumFilter,
+    FloatFilter,
     IDFilter,
     IntFilter,
     JSONFilter,
@@ -56,8 +58,12 @@ def _column_filter_type(col_type: TypeEngine[Any]) -> type[Any] | None:
     """Map a SQLAlchemy column type to a strawberry-alchemy filter input class."""
     if isinstance(col_type, (String, Text)):
         return StringFilter
-    if isinstance(col_type, (Integer, BigInteger, SmallInteger, Numeric, Float)):
+    if isinstance(col_type, (Integer, BigInteger, SmallInteger)):
         return IntFilter
+    if isinstance(col_type, Float):
+        return FloatFilter
+    if isinstance(col_type, Numeric):
+        return DecimalFilter
     if isinstance(col_type, Boolean):
         return BooleanFilter
     if isinstance(col_type, Date) and not isinstance(col_type, DateTime):
@@ -101,6 +107,11 @@ def _iter_mapped_columns(model: type[DeclarativeBase]) -> list[tuple[str, TypeEn
     return columns
 
 
+def _iter_relationship_names(model: type[DeclarativeBase]) -> list[str]:
+    mapper: Mapper[Any] = class_mapper(model)
+    return [attr.key for attr in mapper.attrs if isinstance(attr, RelationshipProperty)]
+
+
 def _select_fields(
     model: type[DeclarativeBase],
     *,
@@ -124,10 +135,13 @@ def filter_from_model(
     include: set[str] | list[str] | tuple[str, ...] | None = None,
     exclude: set[str] | list[str] | tuple[str, ...] = (),
     extra: dict[str, Any] | None = None,
+    include_relationships: bool = False,
 ) -> type[Any]:
     """Build a ``@filter_input`` class from a SQLAlchemy mapped model's columns.
 
-    Relationships are skipped. Unknown column types are skipped with a warning.
+    Relationships are skipped unless ``include_relationships=True`` (then each
+    relation gets a nested ``dict[str, Any] | None`` stub for hand-tuning).
+    Unknown column types are skipped with a warning.
     Use ``extra`` for custom filter fields (e.g. ``{"title_search": str | None}``)::
 
         PostFilter = filter_from_model(
@@ -152,6 +166,15 @@ def filter_from_model(
             continue
         annotations[field_name] = filter_cls | None
         defaults[field_name] = strawberry.UNSET
+
+    if include_relationships:
+        for rel_name in _iter_relationship_names(model):
+            if rel_name in exclude_set:
+                continue
+            if include_set is not None and rel_name not in include_set:
+                continue
+            annotations[rel_name] = dict[str, Any] | None
+            defaults[rel_name] = strawberry.UNSET
 
     if extra:
         for field_name, annotation in extra.items():

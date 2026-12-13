@@ -23,6 +23,13 @@ from strawberry_alchemy.architecture.ddd import (
     Identifiable,
     ValueObject,
 )
+from strawberry_alchemy.architecture.di import (
+    Container,
+    ResolutionError,
+    get_container,
+    inject,
+    reset_container,
+)
 from strawberry_alchemy.architecture.hexagonal import (
     AdapterContext,
     InboundPort,
@@ -41,6 +48,15 @@ from strawberry_alchemy.architecture.results import (
     err,
     ok,
 )
+from strawberry_alchemy.architecture.sagas import (
+    Compensation,
+    ProcessManager,
+    Saga,
+    SagaAborted,
+    SagaContext,
+    SagaStep,
+    step,
+)
 from strawberry_alchemy.architecture.sple import (
     ExtensionPoint,
     Feature,
@@ -57,6 +73,8 @@ __all__ = (
     "CallbackOutbox",
     "Command",
     "CommandMeta",
+    "Compensation",
+    "Container",
     "DomainError",
     "DomainEvent",
     "Err",
@@ -71,8 +89,14 @@ __all__ = (
     "OutboundPort",
     "OutboxSink",
     "Port",
+    "ProcessManager",
     "Query",
+    "ResolutionError",
     "Result",
+    "Saga",
+    "SagaAborted",
+    "SagaContext",
+    "SagaStep",
     "UnitOfWork",
     "ValueObject",
     "atomic",
@@ -80,12 +104,16 @@ __all__ = (
     "err",
     "feature_required",
     "get_command_bus",
+    "get_container",
     "get_feature_registry",
+    "inject",
     "ok",
     "provide",
     "query_handler",
     "reset_command_bus",
+    "reset_container",
     "reset_feature_registry",
     "run_atomic",
+    "step",
     "unit_of_work",
 )

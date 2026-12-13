@@ -13,6 +13,8 @@ Import from `strawberry_alchemy` (or `strawberry_alchemy.filtering`):
 | `IDFilter` | `exact`, `in_`, `not_in_`, `isnull` |
 | `StringFilter` | `exact`, `iexact`, `contains`, `icontains`, `startswith`, `istartswith`, `endswith`, `iendswith`, `in_`, `not_in_`, `isnull` |
 | `IntFilter` | `exact`, `gt`, `ge`, `lt`, `le`, `in_`, `not_in_`, `isnull`, `range` |
+| `FloatFilter` | same comparison set as `IntFilter` for float columns |
+| `DecimalFilter` | same comparison set for `Numeric` / `Decimal` columns |
 | `BooleanFilter` | `exact`, `isnull` |
 | `DateFilter` | `exact`, `ge`, `gt`, `lt`, `le`, `in_`, `not_in_`, `isnull`, `range` (ISO date strings; for SQL `Date` columns) |
 | `DateTimeFilter` | same comparison set as `DateFilter` (ISO datetimes; for `DateTime` columns) |
@@ -58,8 +60,15 @@ PostFilter = filter_from_model(
     Post,
     exclude={"deleted_at"},
     extra={"title_search": str | None},
+    include_relationships=False,  # True → dict stubs per relationship
 )
 PostOrder = order_from_model(Post, include={"title", "created_at", "updated_at"})
+```
+
+Write a module from the CLI:
+
+```bash
+strawberry-alchemy codegen-filters myapp.models:Post -o myapp/filters_gen.py --exclude deleted_at
 ```
 
 `order_input(*fields)` builds a Strawberry input of `Ordering` fields for

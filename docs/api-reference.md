@@ -51,13 +51,18 @@ See [Analytics and extensions](analytics.md).
 | `MessageBus` / `@command_handler` / `@query_handler` | In-process CQRS |
 | `UnitOfWork` / `AdapterContext` / `Port` | Hexagonal session + context |
 | `atomic` / `run_atomic` / `AtomicUnitOfWork` / `OutboxSink` / `CallbackOutbox` | Same-TX atomicity + outbox |
+| `Saga` / `step` / `ProcessManager` | Compensating sagas |
+| `Container` / `@inject` / `get_container` | Light DI |
 | `FeatureRegistry` / `ExtensionPoint` / `@feature_required` | SPLE variability |
 | `Ok` / `Err` / `Result` / `DomainError` / `MutationOutcome` | Typed outcomes |
 | `DomainErrorGQL` / `mutation_union` / `map_result` / `raise_result` | Result → GraphQL |
+| `IdempotencyGuard` / `@idempotent` / `InMemoryIdempotencyStore` | Idempotent mutations |
+| `batch_create` / `batch_update` / `resolve_written_nodes` | Batch writes |
+| `normalize_connection_args` / `ConnectionArgs` | Relay arg validation |
 | `@transactional` / `@with_db_lock` / `@after_write_resolve` | Boundary decorators |
 | `prepare_command` / `prepare_mutation` / `resolve_actor` | GraphQL → use-case prep |
 
-See [Architecture](architecture.md).
+See [Architecture](architecture.md). CLI: `strawberry-alchemy codegen-filters`.
 
 ## Types
 
@@ -178,6 +183,7 @@ await optimizer.optimize_query(
 | `order_input` | `order_input(*fields, name=…)` → Strawberry `Ordering` input |
 | `filter_from_model` | Build a filter input from a SQLAlchemy mapped model |
 | `order_from_model` | Build an order input from a model's column names |
+| `FloatFilter` / `DecimalFilter` | Numeric comparison operator inputs |
 
 ```python
 RelationAccessFilter(access_filter, *, foreign_key: str | None = None)

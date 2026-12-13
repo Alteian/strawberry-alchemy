@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 
 import strawberry
 from strawberry.relay import GlobalID
@@ -39,6 +40,36 @@ class IntFilter:
     not_in_: list[int] | None = strawberry.field(default=strawberry.UNSET)
     isnull: bool | None = strawberry.UNSET
     range: list[int] | None = strawberry.UNSET
+
+
+@strawberry.input
+class FloatFilter:
+    """Operators for floating-point columns (``Float`` / ``REAL``)."""
+
+    exact: float | None = strawberry.UNSET
+    gt: float | None = strawberry.UNSET
+    ge: float | None = strawberry.UNSET
+    lt: float | None = strawberry.UNSET
+    le: float | None = strawberry.UNSET
+    in_: list[float] | None = strawberry.field(default=strawberry.UNSET)
+    not_in_: list[float] | None = strawberry.field(default=strawberry.UNSET)
+    isnull: bool | None = strawberry.UNSET
+    range: list[float] | None = strawberry.UNSET
+
+
+@strawberry.input
+class DecimalFilter:
+    """Operators for ``Numeric`` / ``Decimal`` columns."""
+
+    exact: Decimal | None = strawberry.UNSET
+    gt: Decimal | None = strawberry.UNSET
+    ge: Decimal | None = strawberry.UNSET
+    lt: Decimal | None = strawberry.UNSET
+    le: Decimal | None = strawberry.UNSET
+    in_: list[Decimal] | None = strawberry.field(default=strawberry.UNSET)
+    not_in_: list[Decimal] | None = strawberry.field(default=strawberry.UNSET)
+    isnull: bool | None = strawberry.UNSET
+    range: list[Decimal] | None = strawberry.UNSET
 
 
 @strawberry.input

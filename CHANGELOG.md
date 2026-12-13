@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-12-13
+
+### Added
+
+- **`FloatFilter` / `DecimalFilter`** — numeric operator inputs; codegen maps
+  `Float` → `FloatFilter` and `Numeric` → `DecimalFilter`.
+- **`filter_from_model(..., include_relationships=True)`** — optional dict stubs
+  for relationship names.
+- **CLI** — `strawberry-alchemy codegen-filters module:Model -o path.py`.
+- **Idempotency** — `InMemoryIdempotencyStore`, `IdempotencyGuard`, `@idempotent`.
+- **Batch mutations** — `batch_create` / `batch_update` / `resolve_written_nodes`.
+- **Connection args** — `normalize_connection_args` / `ConnectionArgs`.
+- **Sagas** — `Saga`, `step`, `ProcessManager` with compensating actions.
+- **DI** — `Container`, `@inject`, `get_container` / `reset_container`.
+- **Docs CI** — MkDocs GitHub Pages deploy workflow on version tags.
+
+### Docs
+
+- Architecture / filtering / API reference updates for the above.
+
 ## [0.13.0] — 2026-12-13
 
 ### Added
@@ -475,7 +495,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Schema module** — `BaseSchema` Pydantic base with `dump_for_db()`, `to_type()`, and skip-unloaded-relationships validator.
 - **CI workflow** — lint, test, build via GitHub Actions.
 
-[Unreleased]: https://github.com/Alteian/strawberry-alchemy/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/Alteian/strawberry-alchemy/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.10.0...v0.11.0

@@ -1,6 +1,6 @@
 [project]
 name = "strawberry-alchemy"
-version = "0.13.0"
+version = "0.14.0"
 description = "Toolkit for fast and easy strawberry+sqlalchemy apis"
 readme = "README.md"
 license = "MIT"
@@ -40,6 +40,9 @@ Homepage = "https://github.com/Alteian/strawberry-alchemy"
 Repository = "https://github.com/Alteian/strawberry-alchemy"
 Issues = "https://github.com/Alteian/strawberry-alchemy/issues"
 Changelog = "https://github.com/Alteian/strawberry-alchemy/blob/master/CHANGELOG.md"
+
+[project.scripts]
+strawberry-alchemy = "strawberry_alchemy.cli:main"
 
 [dependency-groups]
 dev = [

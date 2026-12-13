@@ -74,9 +74,15 @@ class GraphQLContext:
 
 @strawberry.type
 class CardQueries:
-    node = node_field(CardType)
+    node = node_field(CardType, description="single card")
     list = list_field(CardType, filters=CardFilter, order=CardOrder)
+    list_filters = list_field(CardType, filters=CardFilter, name="listFilters")
+    list_order = list_field(CardType, order=CardOrder, name="listOrder")
+    list_plain = list_field(CardType, name="listPlain")
     connection = connection_field(CardType, filters=CardFilter, order=CardOrder)
+    connection_filters = connection_field(CardType, filters=CardFilter, name="connectionFilters")
+    connection_order = connection_field(CardType, order=CardOrder, name="connectionOrder")
+    connection_plain = connection_field(CardType, name="connectionPlain")
 
 
 @strawberry.type
@@ -139,3 +145,28 @@ async def test_field_factories_list_and_connection(session: AsyncSession) -> Non
 
     # Smoke: Ordering enum is the same object process_order expects
     assert Ordering.ASC.value == "ASC"
+
+    branches = await schema.execute(
+        """
+        query {
+          cards {
+            listFilters(filters: { title: { exact: "alpha" } }) { totalCount }
+            listOrder(order: { title: DESC }) { items { title } }
+            listPlain { totalCount }
+            connectionFilters(first: 1, filters: { title: { exact: "alpha" } }) {
+              edges { node { title } }
+            }
+            connectionOrder(first: 1, order: { title: ASC }) {
+              edges { node { title } }
+            }
+            connectionPlain(first: 1) { totalCount }
+          }
+        }
+        """,
+        context_value=context,
+    )
+    assert branches.errors is None
+    assert branches.data is not None
+    assert branches.data["cards"]["listFilters"]["totalCount"] == 1
+    assert branches.data["cards"]["listPlain"]["totalCount"] == 2
+    assert branches.data["cards"]["connectionPlain"]["totalCount"] == 2

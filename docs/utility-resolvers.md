@@ -60,6 +60,15 @@ PostOrder = order_input("title", "created_at", "updated_at", name="PostOrder")
 `Ordering | None`, matching `QueryOptimizer.process_order`.
 `filter_from_model` / `order_from_model` generate the same shapes from mapped columns.
 
+## Connection args
+
+```python
+from strawberry_alchemy import normalize_connection_args
+
+args = normalize_connection_args(first=100, max_results=50)  # clamps to 50
+# raises ConnectionArgsError if both first and last are set
+```
+
 ## Context Protocol
 
 ```python

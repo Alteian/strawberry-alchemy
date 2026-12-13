@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (through 0.13.x)
+## Done (through 0.14.x)
 
 See [CHANGELOG](https://github.com/Alteian/strawberry-alchemy/blob/master/CHANGELOG.md)
 for the full history. Highlights:
@@ -28,10 +28,11 @@ for the full history. Highlights:
 - **0.12.0** — DDD / CQRS / Hexagonal / SPLE helpers, decorators, preparation
 - **0.13.0** — `filter_from_model` / `order_from_model`; Result → GraphQL unions;
   `atomic` / `AtomicUnitOfWork` + outbox sink
+- **0.14.0** — Float/Decimal filters + relationship stubs; codegen CLI;
+  idempotency; batch mutations; connection args; sagas; DI container;
+  MkDocs Pages workflow
 
 ## Later
 
 - More Relay cursor edge-case and permissions mutation e2e coverage as consumers
   surface gaps
-- CI job to deploy MkDocs to GitHub Pages on release (manual `mkdocs gh-deploy`
-  works today)

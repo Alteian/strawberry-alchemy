@@ -166,3 +166,44 @@ prepared = await prepare_mutation(
 
 `prepare_mutation` combines adapter context, `prepare_mutation_resources`, and
 optional command building into one step.
+
+## Idempotency
+
+```python
+from strawberry_alchemy import InMemoryIdempotencyStore, idempotent
+
+store = InMemoryIdempotencyStore()  # swap for Redis/DB-backed store in prod
+
+@idempotent(store)
+async def create_post(*, title: str, idempotency_key: str | None = None):
+    ...
+```
+
+## Sagas / process managers
+
+```python
+from strawberry_alchemy import ProcessManager, Saga, step
+
+saga = Saga(steps=[
+    step("reserve", reserve, compensate=release),
+    step("charge", charge, compensate=refund),
+])
+await saga.execute()
+
+pm = ProcessManager()
+pm.register("checkout", saga)
+await pm.start("checkout")
+```
+
+## DI container
+
+```python
+from strawberry_alchemy import Container, inject, get_container
+
+c = get_container()
+c.register(PostRepository, lambda: PostRepository(session))
+
+@inject
+def use_case(repo: PostRepository) -> None:
+    ...
+```
