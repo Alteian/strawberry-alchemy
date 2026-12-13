@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Preparation** — `prepare_command`, `prepare_mutation`, `resolve_actor`,
   `PreparedMutation` for GraphQL → application-layer handoff.
 
+### Changed
+
+- PyPI classifier **Alpha → Beta** (`Development Status :: 4 - Beta`).
+
 ### Docs
 
 - New [Architecture](docs/architecture.md) guide.
