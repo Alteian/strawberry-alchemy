@@ -11,6 +11,7 @@ from .inputs import (
     StringFilter,
 )
 from .operators import FilterOperators
+from .scaffolding import filter_input, order_input
 
 __all__ = (
     "AccessControlFilter",
@@ -26,4 +27,6 @@ __all__ = (
     "MaxItems",
     "RelationAccessFilter",
     "StringFilter",
+    "filter_input",
+    "order_input",
 )

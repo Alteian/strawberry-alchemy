@@ -33,7 +33,8 @@ Returns `None` when missing or filtered out by ACL.
 
 ## `resolve_nodes`
 
-Batch fetch by IDs (order preserved; missing slots are `None`):
+Batch fetch by IDs (**input order preserved**; missing or ACL-hidden slots are
+`None` — DataLoader-safe):
 
 ```python
 await PostType.resolve_nodes(info=info, node_ids=["…", "…"])
@@ -44,9 +45,17 @@ key on mutation `to_type` paths.
 
 ## `resolve_list`
 
-Offset/limit listing with filters, ordering, and optional total count:
+Offset/limit listing with filters, ordering, and total count. When `limit` is
+omitted / `None`, it defaults to `info.schema.config.relay_max_results` (same
+cap as Relay connections).
 
 ```python
+from strawberry_alchemy import list_field
+
+# Preferred: field factory
+list = list_field(PostType, filters=PostFilter, order=PostOrder)
+
+# Or call the classmethod directly:
 @strawberry.field
 async def list(
     self,
@@ -69,28 +78,18 @@ Extra keyword arguments are forwarded to `QueryOptimizer.optimize_query`
 ## `resolve_connection`
 
 Relay connection pagination (`after` / `before` / `first` / `last`) with
-`totalCount`:
+honest `totalCount` (auto-detected from the selection set; override with
+`return_total_count=`). When `first`/`last` are omitted, the page is capped to
+`relay_max_results`.
 
 ```python
-@strawberry.field
-async def connection(
-    self,
-    info: Info,
-    after: str | None = None,
-    before: str | None = None,
-    first: int | None = None,
-    last: int | None = None,
-    filters: PostFilter | None = strawberry.UNSET,
-) -> OptimizedListConnection[PostType]:
-    return await PostType.resolve_connection(
-        info=info,
-        after=after,
-        before=before,
-        first=first,
-        last=last,
-        filters=filters,
-    )
+from strawberry_alchemy import connection_field
+
+connection = connection_field(PostType, filters=PostFilter, order=PostOrder)
 ```
+
+See [Utility resolvers](utility-resolvers.md) for `node_field` / `list_field` /
+`connection_field`.
 
 ## Per-call ACL
 
@@ -131,11 +130,12 @@ connections are **different** mechanisms:
 | Surface | How it is restricted |
 |---|---|
 | Nested to-many (`NestedListResult` / bare `list[T]` via selectin) | `NodeConfig` / `MaxItems` (default 100; N+1 → `hasMore`) |
-| Top-level Relay (`resolve_connection` / `OptimizedListConnection`) | Client `first` / `last`, hard-capped by `StrawberryConfig(relay_max_results=…)` (Strawberry default **100**) |
-| Top-level list (`resolve_list`) | Explicit `limit=` on the resolve call — no automatic cap |
+| Top-level Relay (`resolve_connection` / `OptimizedListConnection`) | Client `first` / `last`, or default page of `relay_max_results` when both omitted; hard-capped by `StrawberryConfig(relay_max_results=…)` (Strawberry default **100**) |
+| Top-level list (`resolve_list`) | `limit=` on the resolve call; defaults to `relay_max_results` when omitted |
 
 `NodeConfig` does **not** apply to connections. Connection page size +
 `hasNextPage` come from `SliceMetadata` → `optimize_query(..., limit=fetch_limit)`.
+`totalCount` runs a COUNT only when selected (or when `return_total_count=True`).
 
 ```python
 import strawberry

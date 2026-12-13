@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (through 0.7.x)
+## Done (through 0.10.x)
 
 See [CHANGELOG](https://github.com/Alteian/strawberry-alchemy/blob/master/CHANGELOG.md)
 for the full history. Highlights:
@@ -20,10 +20,14 @@ for the full history. Highlights:
   (default 100, `has_more`, field-level overrides, composite PK)
 - **0.9.1** — mutation payload resolve: `target_field_path` + `acquire_lock=False`,
   `resolve_mutation_node` helpers
+- **0.10.0** — Relay/`resolve_nodes` correctness; `node_field` / `list_field` /
+  `connection_field`; `@filter_input` / `order_input`; `AlchemyContext`; safer
+  list/connection defaults; honest `totalCount`
 
 ## Later
 
 - Optional OpenTelemetry auto-instrumentation beyond the `on_report` callback
+- Full SQLAlchemy-model → Filter input codegen
 - More Relay cursor edge-case and permissions mutation e2e coverage as consumers
   surface gaps
 - CI job to deploy MkDocs to GitHub Pages on release (manual `mkdocs gh-deploy`

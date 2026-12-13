@@ -132,7 +132,7 @@ class BaseNodeType(Node):
             target_field_path=target_field_path,
             acquire_lock=acquire_lock,
         )
-        return resolved[0] if resolved else None
+        return resolved[0]
 
     @classmethod
     async def resolve_nodes(  # type: ignore[override]  # strawberry-alchemy uses positional info + optimizer API
@@ -145,20 +145,34 @@ class BaseNodeType(Node):
         acquire_lock: bool = True,
         **kwargs: Any,
     ) -> list[Self | None]:
+        id_list = [str(nid) for nid in node_ids]
+        if not id_list:
+            return []
         result = await cls._get_optimized_result(
             info,
             access_filter=access_filter,
             acquire_lock=acquire_lock,
-            node_ids=node_ids,
+            node_ids=id_list,
             return_selected_fields=True,
             target_field_path=target_field_path,
             **kwargs,
         )
-        return await map_sqlalchemy_list_to_types(result.items, info, cls, result.selected_fields)
+        mapped = await map_sqlalchemy_list_to_types(result.items, info, cls, result.selected_fields)
+        by_id: dict[str, Self] = {}
+        for item in mapped:
+            raw_id = getattr(item, "id", None)
+            if raw_id is None:
+                continue
+            node_id_attr = getattr(raw_id, "node_id", None)
+            key = str(node_id_attr if node_id_attr is not None else raw_id)
+            by_id[key] = item
+        return [by_id.get(nid) for nid in id_list]
 
     @classmethod
     async def resolve_list(cls, info: Info, filters: Any = strawberry.UNSET, **kwargs: Any) -> ListResult[Self]:
         access_filter = kwargs.pop("access_filter", None)
+        if kwargs.get("limit") is None:
+            kwargs["limit"] = info.schema.config.relay_max_results
         result = await cls._get_optimized_result(
             info,
             access_filter=access_filter,

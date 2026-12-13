@@ -2,6 +2,7 @@ from importlib.metadata import version as _version
 
 __version__ = _version("strawberry-alchemy")
 
+from strawberry_alchemy.context import AlchemyContext
 from strawberry_alchemy.enums import Ordering
 from strawberry_alchemy.exceptions import NotFoundError
 from strawberry_alchemy.filtering import (
@@ -18,6 +19,8 @@ from strawberry_alchemy.filtering import (
     MaxItems,
     RelationAccessFilter,
     StringFilter,
+    filter_input,
+    order_input,
 )
 from strawberry_alchemy.mapping import (
     map_sqlalchemy_list_to_types,
@@ -73,6 +76,13 @@ from strawberry_alchemy.repository import (
     DeletionPartialFailure,
     DeletionReport,
 )
+from strawberry_alchemy.resolvers import (
+    connection_field,
+    list_field,
+    mutation_node,
+    mutation_nodes,
+    node_field,
+)
 from strawberry_alchemy.schema import BaseSchema, schema_from_input
 from strawberry_alchemy.types import (
     BaseNodeType,
@@ -85,6 +95,7 @@ from strawberry_alchemy.types import (
     SliceMetadata,
     resolve_mutation_node,
     resolve_mutation_nodes,
+    selection_requests_total_count,
 )
 from strawberry_alchemy.utils import (
     camel_to_snake,
@@ -93,6 +104,7 @@ from strawberry_alchemy.utils import (
 __all__ = (
     "__version__",
     "AccessControlFilter",
+    "AlchemyContext",
     "AnnotateAncestry",
     "AnnotateAnyExists",
     "AnnotateCount",
@@ -151,13 +163,20 @@ __all__ = (
     "apply_rls_context",
     "camel_to_snake",
     "clear_rls_context",
+    "connection_field",
     "extract_at_path",
     "extract_global_ids_from_info",
     "fetch_and_check_permissions",
+    "filter_input",
+    "list_field",
     "map_ids_to_models",
     "map_sqlalchemy_list_to_types",
     "map_sqlalchemy_to_type",
+    "mutation_node",
+    "mutation_nodes",
+    "node_field",
     "optimize_field",
+    "order_input",
     "parse_selection_tree",
     "prepare_mutation_resources",
     "build_recursive_dependency_tree",
@@ -165,6 +184,7 @@ __all__ = (
     "normalize_dependency_fields",
     "resolve_mutation_node",
     "resolve_mutation_nodes",
+    "selection_requests_total_count",
     "selection_to_model_fields",
     "schema_from_input",
     "set_rls_guc",

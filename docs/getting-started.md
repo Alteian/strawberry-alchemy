@@ -12,7 +12,8 @@ The app exposes: a Relay `node` query, a filtered `list` query, a Relay
 
 ## Context contract
 
-Every resolver that uses `BaseNodeType.resolve_*` expects `info.context` to provide:
+Every resolver that uses `BaseNodeType.resolve_*` expects `info.context` to
+satisfy [`AlchemyContext`](utility-resolvers.md#context-protocol):
 
 | Attribute | Role |
 |---|---|
@@ -28,6 +29,8 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
+
+# Structural match for AlchemyContext — no explicit subclass needed.
 
 
 @dataclass
@@ -52,6 +55,7 @@ class ExampleContext:
 
         return _identity()
 ```
+
 
 Wire this into your ASGI / FastAPI context getter the same way you would any
 Strawberry context.

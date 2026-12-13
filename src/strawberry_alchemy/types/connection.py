@@ -14,7 +14,23 @@ from strawberry_alchemy.optimizer.query_optimizer import (
     QueryOptimizer,
 )
 
-__all__ = ["Edge", "OptimizedListConnection", "PageInfo", "SliceMetadata"]
+__all__ = ["Edge", "OptimizedListConnection", "PageInfo", "SliceMetadata", "selection_requests_total_count"]
+
+
+def selection_requests_total_count(info: Info) -> bool:
+    """Return True when the current field selection includes ``totalCount``."""
+
+    def _walk(selections: Any) -> bool:
+        for sel in selections or ():
+            name = getattr(sel, "name", None)
+            if name in ("totalCount", "total_count"):
+                return True
+            nested = getattr(sel, "selections", None)
+            if nested and _walk(nested):
+                return True
+        return False
+
+    return any(_walk(getattr(field, "selections", None)) for field in info.selected_fields)
 
 
 class SliceMetadata:
@@ -71,7 +87,9 @@ class SliceMetadata:
             start = max(start or 0, end - last) if end is not None else None
 
         if end is None and requested_count is None:
+            # Cap unbounded connections to relay_max_results (docs + GraphiQL safety).
             end = (start or 0) + max_results
+            requested_count = max_results
 
         return cls(start=start, end=end, requested_count=requested_count)
 
@@ -95,7 +113,7 @@ class OptimizedListConnection[NodeType: Node](relay.Connection[NodeType]):
         before: str | None = None,
         first: int | None = None,
         last: int | None = None,
-        return_total_count: bool = False,
+        return_total_count: bool | None = None,
         strawberry_type: type | None = None,
         exclude_prefetch: set[str] | None = None,
     ) -> "OptimizedListConnection[NodeType]":
@@ -108,6 +126,7 @@ class OptimizedListConnection[NodeType: Node](relay.Connection[NodeType]):
         )
 
         total_count: int | None = None
+        want_total = return_total_count if return_total_count is not None else selection_requests_total_count(info)
 
         if last is not None and slice_metadata.start is None:
             count_result = await optimizer.optimize_query(
@@ -137,12 +156,16 @@ class OptimizedListConnection[NodeType: Node](relay.Connection[NodeType]):
             offset=slice_metadata.start,
             limit=fetch_limit,
             return_selected_fields=True,
-            return_total_count=return_total_count or (last is not None and before is None),
+            return_total_count=want_total or (last is not None and before is None and total_count is None),
             strawberry_type=strawberry_type,
             exclude_prefetch=exclude_prefetch,
         )
         instances = query_result.items
-        total_count = query_result.total_count
+        if want_total:
+            total_count = query_result.total_count
+        elif total_count is None:
+            # Required on the GraphQL type but not selected — never fake page-buffer length.
+            total_count = 0
 
         instance_types = await map_sqlalchemy_list_to_types(
             query_result.items,
@@ -151,11 +174,9 @@ class OptimizedListConnection[NodeType: Node](relay.Connection[NodeType]):
             query_result.selected_fields,
         )
 
+        # Peek row is always at the high end of the fetch window (forward +1 or before boundary).
         if slice_metadata.requested_count is not None and len(instance_types) > slice_metadata.requested_count:
-            if last is not None:
-                instance_types = instance_types[-slice_metadata.requested_count :]
-            else:
-                instance_types = instance_types[: slice_metadata.requested_count]
+            instance_types = instance_types[: slice_metadata.requested_count]
 
         edges = [
             Edge(
@@ -180,5 +201,5 @@ class OptimizedListConnection[NodeType: Node](relay.Connection[NodeType]):
         return cls(
             edges=edges,
             page_info=page_info,
-            total_count=total_count if return_total_count else len(instances),
+            total_count=total_count,
         )

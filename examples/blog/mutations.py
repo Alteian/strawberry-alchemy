@@ -4,6 +4,7 @@ import strawberry
 from strawberry.relay import GlobalID
 from strawberry.types import Info
 
+from strawberry_alchemy import mutation_node
 from strawberry_alchemy.permissions import IsAuthenticated, OwnerPermission, prepare_mutation_resources
 
 from .deletion import PostDeletionHandler
@@ -38,7 +39,10 @@ class PostMutations:
         user = await info.context.identity
         schema = PostSchema.from_input(input, user_id=user.id)
         created = await PostRepository(session).create(schema=schema)
-        return created.to_type(PostType)
+        async with info.context.db_execution_lock:
+            resolved = await mutation_node(info, PostType, created.id)
+        assert resolved is not None
+        return resolved
 
     @strawberry.mutation
     async def update_post(self, info: Info, input: UpdatePostInput) -> PostType:
@@ -48,7 +52,10 @@ class PostMutations:
             user_id=(await info.context.identity).id,
         )
         result = await PostRepository(session).update(schema=schema)
-        return result.to_type(PostType)
+        async with info.context.db_execution_lock:
+            resolved = await mutation_node(info, PostType, result.id)
+        assert resolved is not None
+        return resolved
 
     @strawberry.mutation
     async def delete_post(self, info: Info, input: DeletePostInput) -> bool:

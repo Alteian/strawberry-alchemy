@@ -25,13 +25,15 @@ def test_slice_metadata_before_last() -> None:
     assert meta.end == 20
     assert meta.start == 15
     assert meta.fetch_limit == 6
+    assert meta.requested_count == 5
 
 
 def test_slice_metadata_defaults_to_max_results() -> None:
     meta = SliceMetadata.from_arguments(info=_info(max_results=25))
     assert meta.start == 0
     assert meta.end == 25
-    assert meta.fetch_limit is None
+    assert meta.requested_count == 25
+    assert meta.fetch_limit == 26
 
 
 def test_slice_metadata_rejects_negative_first() -> None:

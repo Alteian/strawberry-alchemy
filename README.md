@@ -37,6 +37,7 @@ CRUD repositories, row-level ACL, permissions helpers, and mapping utilities.
 - Relay `Connection` pagination with `totalCount`
 - Async repositories with deletion reports, cascade hooks, optional soft-delete
 - Row-level `AccessControlFilter` (+ per-edge `RelationAccessFilter`) and optional Postgres RLS GUCs
+- Field factories (`node_field` / `list_field` / `connection_field`), `@filter_input`, `order_input`
 
 ## Installation
 

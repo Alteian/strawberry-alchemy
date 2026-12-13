@@ -32,6 +32,7 @@ nav:
   - Getting started: getting-started.md
   - Types and models: types-and-models.md
   - Queries: queries.md
+  - Utility resolvers: utility-resolvers.md
   - Filtering: filtering.md
   - Query optimizer: query-optimizer.md
   - Mapping and schema: mapping-and-schema.md

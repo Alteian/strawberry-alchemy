@@ -70,6 +70,7 @@ wrapping patterns (project repositories, tenancy, custom order) live in
 - [Blog example](https://github.com/Alteian/strawberry-alchemy/tree/master/examples/blog) — runnable core-pattern sketch
 - [Types and models](types-and-models.md)
 - [Queries](queries.md)
+- [Utility resolvers](utility-resolvers.md) — field factories, filter/order helpers, `AlchemyContext`
 - [Filtering](filtering.md)
 - [Query optimizer](query-optimizer.md)
 - [Mapping and schema](mapping-and-schema.md)

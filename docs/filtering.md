@@ -27,19 +27,27 @@ type (fixed in 0.7.2), so `DateTimeFilter(isnull=True)` works.
 
 ## Composing a filter input
 
+Prefer `@filter_input` so recursive `AND` / `OR` are injected for you. Plain
+`@strawberry.input` with hand-written nesting still works.
+
 ```python
 import strawberry
-from strawberry_alchemy import DateFilter, IDFilter, StringFilter
+from strawberry_alchemy import DateFilter, IDFilter, StringFilter, filter_input, order_input
 
 
-@strawberry.input
+@filter_input
 class PostFilter:
     title: StringFilter | None = strawberry.UNSET
     user_id: IDFilter | None = strawberry.UNSET
     published_on: DateFilter | None = strawberry.UNSET
-    AND: list[PostFilter] | None = strawberry.UNSET
-    OR: list[PostFilter] | None = strawberry.UNSET
+
+
+PostOrder = order_input("title", "created_at", "published_on", name="PostOrder")
 ```
+
+`order_input(*fields)` builds a Strawberry input of `Ordering` fields for
+`resolve_list` / `resolve_connection` / `list_field` / `connection_field`.
+See [Utility resolvers](utility-resolvers.md).
 
 Example GraphQL:
 

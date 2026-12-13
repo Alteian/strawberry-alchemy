@@ -16,7 +16,7 @@ class ExampleUser:
 
 @dataclass
 class ExampleContext:
-    """Minimal context matching the library contract used by BaseNodeType."""
+    """Minimal context matching ``AlchemyContext`` used by BaseNodeType."""
 
     session: AsyncSession
     user: ExampleUser | None

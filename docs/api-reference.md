@@ -22,6 +22,12 @@ print(strawberry_alchemy.__version__)
 | `Base` | Abstract SQLAlchemy base: UUID PK, timestamps, auto `__tablename__` (Postgres UUID) |
 | `SoftDeleteMixin` | Adds nullable indexed `deleted_at` |
 
+## Context
+
+| Symbol | Description |
+|---|---|
+| `AlchemyContext` | Protocol: `get_session()`, `db_execution_lock` (+ `identity`/`user` for ACL) |
+
 ## Types
 
 | Symbol | Description |
@@ -33,6 +39,7 @@ print(strawberry_alchemy.__version__)
 | `OptimizedListConnection[T]` | Relay connection + `total_count` |
 | `Edge` / `PageInfo` | Re-exports from `strawberry.relay` |
 | `SliceMetadata` | Cursor/first/last → start/end/`fetch_limit` |
+| `selection_requests_total_count` | Detect `totalCount` in the current field selection |
 
 ### `BaseNodeType` ClassVars
 
@@ -55,7 +62,24 @@ await resolve_mutation_nodes(info, Type, ids, *, field=None, access_filter=None)
 
 `resolve_node` / `resolve_nodes` accept `target_field_path=` (nested payload
 selection) and `acquire_lock=` (default `True`). Prefer `resolve_mutation_node`
-after mutation writes when the lock is already held.
+(or `mutation_node`) after mutation writes when the lock is already held.
+`resolve_list` defaults `limit` to `relay_max_results` when omitted.
+
+### Field factories and scaffolding
+
+```python
+node = node_field(PostType)
+list = list_field(PostType, filters=PostFilter, order=PostOrder)
+connection = connection_field(PostType, filters=PostFilter, order=PostOrder)
+
+@filter_input
+class PostFilter:
+    title: StringFilter | None = strawberry.UNSET
+
+PostOrder = order_input("title", "created_at", name="PostOrder")
+```
+
+See [Utility resolvers](utility-resolvers.md).
 
 ## Optimizer
 
@@ -119,6 +143,8 @@ await optimizer.optimize_query(
 | `DateTimeFilter` | datetime comparisons |
 | `EnumFilter` | enum `exact` / `in_` / … |
 | `JSONFilter` | JSONB containment / key operators |
+| `filter_input` | Decorator: `@strawberry.input` + inject `AND` / `OR` |
+| `order_input` | `order_input(*fields, name=…)` → Strawberry `Ordering` input |
 
 ```python
 RelationAccessFilter(access_filter, *, foreign_key: str | None = None)

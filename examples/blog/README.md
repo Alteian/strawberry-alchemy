@@ -17,13 +17,14 @@ Uses SQLite-friendly declarative models (the library `Base` is PostgreSQL-orient
 |---|---|
 | `models.py` | SQLAlchemy `Post` / `Comment` |
 | `access_filters.py` | `AccessControlFilter` |
-| `filters.py` | Filter inputs with `AND` / `OR` |
+| `filters.py` | `@filter_input` + `order_input` |
 | `schemas.py` | `BaseSchema` DTOs |
 | `repositories.py` | ClassVar `BaseRepository` subclasses |
 | `deletion.py` | Cascade comments on post delete |
 | `types.py` | `BaseNodeType` + `optimize_field` / `CUSTOM_FILTERS` |
-| `queries.py` / `mutations.py` | Thin GraphQL surface |
-| `context.py` / `schema.py` | Context contract + schema assembly |
+| `queries.py` | `node_field` / `list_field` / `connection_field` |
+| `mutations.py` | CRUD + `mutation_node` / `prepare_mutation_resources` |
+| `context.py` / `schema.py` | `AlchemyContext`-shaped context + schema assembly |
 
 ## Run the tests that cover this example
 

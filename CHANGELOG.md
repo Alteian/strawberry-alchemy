@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-13
+
+### Added
+
+- **`node_field` / `list_field` / `connection_field`** — Strawberry field factories
+  that wire `BaseNodeType.resolve_*` (optional `filters=` / `order=` input types).
+- **`mutation_node` / `mutation_nodes`** — aliases of `resolve_mutation_node(s)`
+  next to the field factories.
+- **`@filter_input`** — decorator that injects recursive `AND` / `OR` on filter
+  inputs.
+- **`order_input(*fields)`** — builds a Strawberry order input of `Ordering`
+  fields for `QueryOptimizer.process_order`.
+- **`AlchemyContext`** — public Protocol for the `info.context` contract
+  (`get_session`, `db_execution_lock`).
+- **`selection_requests_total_count`** — helper used by connections to detect
+  `totalCount` in the selection set.
+
+### Changed
+
+- **`resolve_list`** — when `limit` is omitted / `None`, defaults to
+  `info.schema.config.relay_max_results` (was unbounded).
+- **`resolve_connection` / `SliceMetadata`** — when `first`/`last` are omitted,
+  the page is capped to `relay_max_results` with a SQL `LIMIT` (was uncapped).
+- **`OptimizedListConnection.total_count`** — computed from a COUNT when
+  `totalCount` is selected (or `return_total_count=True`); no longer falls back
+  to the page-buffer length. `return_total_count` default is now `None`
+  (auto-detect) instead of `False`.
+- Blog example uses field factories, `@filter_input` / `order_input`, and
+  `mutation_node` for create/update payloads.
+
+### Fixed
+
+- **Connections** omitted SQL `LIMIT` when neither `first` nor `last` was passed.
+- **`last` + `before`** trimmed the wrong window and mislabeled cursors.
+- **`totalCount`** lied (page size / page size+1) unless `return_total_count=True`.
+- **`resolve_nodes`** did not preserve input order or pad missing / ACL-hidden
+  IDs with `None` (docs claimed DataLoader-safe behavior).
+
+### Docs
+
+- New Utility resolvers page; queries / filtering / getting-started / roadmap /
+  API reference updates for 0.10.0.
+
 ## [0.9.1] — 2026-11-28
 
 ### Added
