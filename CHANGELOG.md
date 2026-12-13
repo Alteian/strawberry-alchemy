@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-13
+
+### Changed
+
+- **Optimizer performance** — `resolve_list` runs `COUNT` only when `totalCount`
+  is selected (or `return_total_count=True`); count SQL is a distinct-PK
+  subquery rather than wrapping the full entity select; analyzer SQL compile
+  runs only when `log_sql` is on; to-one relations use `joinedload`; nested
+  collection order is applied on the load path without mutating
+  `RelationshipProperty.order_by`; `Result.unique()` runs only when filter
+  joins or SQL annotations can duplicate parent rows.
+
+### Docs
+
+- PyPI / project `Documentation` URL points at GitHub Pages.
+
 ## [0.14.0] — 2026-12-13
 
 ### Added
@@ -495,7 +511,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Schema module** — `BaseSchema` Pydantic base with `dump_for_db()`, `to_type()`, and skip-unloaded-relationships validator.
 - **CI workflow** — lint, test, build via GitHub Actions.
 
-[Unreleased]: https://github.com/Alteian/strawberry-alchemy/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/Alteian/strawberry-alchemy/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.11.0...v0.12.0

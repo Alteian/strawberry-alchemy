@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (through 0.14.x)
+## Done (through 0.15.x)
 
 See [CHANGELOG](https://github.com/Alteian/strawberry-alchemy/blob/master/CHANGELOG.md)
 for the full history. Highlights:
@@ -31,6 +31,9 @@ for the full history. Highlights:
 - **0.14.0** — Float/Decimal filters + relationship stubs; codegen CLI;
   idempotency; batch mutations; connection args; sagas; DI container;
   MkDocs Pages workflow
+- **0.15.0** — optimizer COUNT skip / cheaper count SQL, gated analyzer
+  compile, `joinedload` for to-one, no mapper `order_by` mutation,
+  `unique()` only when joins/annotations duplicate rows
 
 ## Later
 

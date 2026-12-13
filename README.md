@@ -34,7 +34,7 @@ and optional architecture helpers.
 
 | You get | How |
 |---|---|
-| No N+1 | Nested selections → `selectinload` |
+| No N+1 | Nested selections → `joinedload` (to-one) / `selectinload` (to-many) |
 | Less over-fetch | Unselected columns → `defer()` |
 | Computed fields | `@optimize_field(AnnotateExists / Count / …)` |
 | Filters | `FilterBuilder` + `@filter_input` / `filter_from_model` |

@@ -73,7 +73,8 @@ async def list(
 ```
 
 Extra keyword arguments are forwarded to `QueryOptimizer.optimize_query`
-(`order=`, `return_total_count=`, `access_filter=`, …).
+(`order=`, `return_total_count=`, `access_filter=`, …). `totalCount` is counted
+only when selected (or when `return_total_count=True`).
 
 ## `resolve_connection`
 
@@ -135,7 +136,8 @@ connections are **different** mechanisms:
 
 `NodeConfig` does **not** apply to connections. Connection page size +
 `hasNextPage` come from `SliceMetadata` → `optimize_query(..., limit=fetch_limit)`.
-`totalCount` runs a COUNT only when selected (or when `return_total_count=True`).
+`totalCount` (lists and connections) runs a COUNT only when selected (or when
+`return_total_count=True`).
 
 ```python
 import strawberry

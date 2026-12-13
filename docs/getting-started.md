@@ -112,7 +112,7 @@ class Comment(ExampleBase):
 ## 2. Access filters
 
 Every `BaseNodeType` needs an `AccessControlFilter` subclass (name must end with
-`AccessFilter`). It is applied to root queries and nested `selectinload`s for that
+`AccessFilter`). It is applied to root queries and nested relationship loads for that
 model.
 
 ```python

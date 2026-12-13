@@ -149,8 +149,8 @@ class ListingFilter:
 
 ## `AccessControlFilter`
 
-Row-level ACL applied to root queries, `totalCount`, and nested `selectinload`s
-for that model. Subclass names **must** end with `AccessFilter`.
+Row-level ACL applied to root queries, `totalCount`, and nested relationship
+loads for that model. Subclass names **must** end with `AccessFilter`.
 
 ```python
 class PostAccessFilter(AccessControlFilter):

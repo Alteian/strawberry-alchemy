@@ -99,7 +99,8 @@ await resolve_mutation_nodes(info, Type, ids, *, field=None, access_filter=None)
 `resolve_node` / `resolve_nodes` accept `target_field_path=` (nested payload
 selection) and `acquire_lock=` (default `True`). Prefer `resolve_mutation_node`
 (or `mutation_node`) after mutation writes when the lock is already held.
-`resolve_list` defaults `limit` to `relay_max_results` when omitted.
+`resolve_list` defaults `limit` to `relay_max_results` when omitted. It runs
+`COUNT` only when `totalCount` is selected (or `return_total_count=True`).
 
 ### Field factories and scaffolding
 

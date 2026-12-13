@@ -18,7 +18,7 @@ from strawberry_alchemy.mapping.output_normalization import (
 )
 from strawberry_alchemy.optimizer import QueryOptimizer
 
-from .connection import OptimizedListConnection
+from .connection import OptimizedListConnection, selection_requests_total_count
 from .list_result import ListResult
 from .node_config import NodeConfig
 
@@ -173,16 +173,19 @@ class BaseNodeType(Node):
         access_filter = kwargs.pop("access_filter", None)
         if kwargs.get("limit") is None:
             kwargs["limit"] = info.schema.config.relay_max_results
+        want_total = kwargs.pop("return_total_count", None)
+        if want_total is None:
+            want_total = selection_requests_total_count(info)
         result = await cls._get_optimized_result(
             info,
             access_filter=access_filter,
             filters=filters,
-            return_total_count=True,
+            return_total_count=want_total,
             return_selected_fields=True,
             **kwargs,
         )
         types = await map_sqlalchemy_list_to_types(result.items, info, cls, result.selected_fields)
-        return ListResult(items=types, total_count=result.total_count)
+        return ListResult(items=types, total_count=result.total_count if want_total else strawberry.UNSET)
 
     @classmethod
     async def resolve_connection(cls, info: Info, **kwargs: Any) -> OptimizedListConnection[Self]:

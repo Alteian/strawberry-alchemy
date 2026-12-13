@@ -2,7 +2,7 @@
 
 Batteries-included toolkit for building **Strawberry GraphQL** APIs backed by
 **SQLAlchemy**. It turns the incoming selection set into one optimized query
-(defer unrequested columns, `selectinload` nested relations, SQL annotations)
+(defer unrequested columns, `joinedload` / `selectinload` nested relations, SQL annotations)
 and ships the surrounding cast: filters, Relay pagination, repositories,
 row-level ACL, permissions helpers, and input/output mapping.
 
@@ -10,7 +10,7 @@ row-level ACL, permissions helpers, and input/output mapping.
 
 | Area | What it does |
 |---|---|
-| **QueryOptimizer** | Selection set → one SQLAlchemy query: `selectinload`, `defer()`, `EXISTS` / `COUNT` / ancestry CTE annotations |
+| **QueryOptimizer** | Selection set → one SQLAlchemy query: `joinedload` / `selectinload`, `defer()`, `EXISTS` / `COUNT` / ancestry CTE annotations |
 | **`@optimize_field` hints** | `PrefetchRelated`, `SelectColumns`, `AnnotateExists`, `AnnotateAnyExists`, `AnnotateCount`, `AnnotateCustom`, `AnnotateAncestry` |
 | **FilterBuilder** | Strawberry filter inputs → `WHERE`, with `AND` / `OR`, relation joins, `CUSTOM_FILTERS`, JSONB key filters |
 | **Types** | `BaseNodeType` (Relay `Node`), `ListResult`, `NestedListResult`, `NodeConfig` / `MaxItems`, `OptimizedListConnection` / `Edge` / `PageInfo` |

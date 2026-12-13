@@ -28,10 +28,12 @@ need a custom session, mapping path, or subclass (custom order expressions).
 | Behavior | Effect |
 |---|---|
 | Column deferral | Unrequested scalar columns are `defer()`'d |
-| Relationship loading | Selected relations use `selectinload` (with nested ACL when registered) |
+| Relationship loading | To-one relations use `joinedload`; to-many use `selectinload` (with nested ACL when registered) |
 | Nested list caps | To-many selectin loads capped per parent (`NodeConfig` / `MaxItems`; default 100; fetch N+1 for `has_more`). Does not apply to Relay connections — those use `relay_max_results` / `first` / `last` (see [Queries](queries.md#pagination-notes)). |
 | Access control | Registered `AccessControlFilter` on root + nested loads |
 | Filters / order / limit | Via `optimize_query` kwargs |
+| `totalCount` | `COUNT` over distinct PKs only when selected (or `return_total_count=True`) |
+| Result dedupe | `Result.unique()` only when filter joins or SQL annotations can duplicate parent rows |
 | Hints | `@optimize_field` dependencies merge into the load plan |
 
 ## `@optimize_field` hints
@@ -173,8 +175,9 @@ optimizer = QueryOptimizer(info, session, analyzer=analyzer)
 ```
 
 Env `STRAWBERRY_ALCHEMY_ANALYTICS=1` or `QUERY_ANALYZER_ENABLED=1` still enables
-a logging analyzer when no extension/config is present. `QueryReport` exposes
-`.summary()` / `.as_dict()` for custom exporters.
+a logging analyzer when no extension/config is present. SQL is compiled for the
+report only when `log_sql=True`. `QueryReport` exposes `.summary()` /
+`.as_dict()` for custom exporters.
 
 ## Selection-tree helpers
 

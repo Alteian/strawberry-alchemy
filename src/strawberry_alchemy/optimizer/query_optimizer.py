@@ -10,7 +10,7 @@ from sqlalchemy import cast as sql_cast
 from sqlalchemy.dialects.postgresql import JSONB as PGJSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.inspection import inspect
-from sqlalchemy.orm import Mapper, RelationshipProperty, defer, selectinload
+from sqlalchemy.orm import Mapper, RelationshipProperty, defer, joinedload, selectinload
 from sqlalchemy.sql import func, select
 from strawberry import UNSET
 from strawberry.types import Info
@@ -642,11 +642,33 @@ class QueryOptimizer:
         return filter_fn(related_model)
 
     @staticmethod
+    def _clauses_from_relationship_config(related_model: type[Any], config: dict[str, Any]) -> list[Any]:
+        order_col = getattr(related_model, config["column"])
+        clause = order_col.desc() if config["direction"] == Ordering.DESC else order_col.asc()
+        return [clause]
+
+    @staticmethod
+    def _collection_order_cols(
+        rel_prop: RelationshipProperty[Any],
+        related_model: type[Any],
+        extra_order: list[Any] | None = None,
+    ) -> list[Any]:
+        if extra_order:
+            return extra_order
+        order_by = rel_prop.order_by
+        if order_by is None:
+            return list(related_model.__mapper__.primary_key)
+        if isinstance(order_by, (list, tuple)):
+            return list(order_by)
+        return [order_by]
+
+    @staticmethod
     def _collection_limit_criterion(
         rel_prop: RelationshipProperty[Any],
         related_model: type[Any],
         fetch_limit: int,
         filter_conditions: list[Any] | None = None,
+        extra_order: list[Any] | None = None,
     ) -> Any | None:
         """Per-parent ROW_NUMBER cap for to-many selectin loads (``fetch_limit`` = max_items+1).
 
@@ -664,13 +686,7 @@ class QueryOptimizer:
         if not pk_cols:
             return None
 
-        order_by = rel_prop.order_by
-        if order_by is None:
-            order_cols: list[Any] = list(pk_cols)
-        elif isinstance(order_by, (list, tuple)):
-            order_cols = list(order_by)
-        else:
-            order_cols = [order_by]
+        order_cols = QueryOptimizer._collection_order_cols(rel_prop, related_model, extra_order)
 
         partition_by: Any = remote_cols[0] if len(remote_cols) == 1 else remote_cols
         pk_labels = [col.label(f"limited_pk_{i}") for i, col in enumerate(pk_cols)]
@@ -689,10 +705,11 @@ class QueryOptimizer:
         return tuple_(*pk_cols).in_(limited)
 
     @staticmethod
-    def _selectinload_with_conditions(attr: Any, conditions: list[Any]) -> Any:
+    def _relationship_loader_with_conditions(attr: Any, conditions: list[Any]) -> Any:
+        loader = selectinload if attr.property.uselist else joinedload
         if not conditions:
-            return selectinload(attr)
-        return selectinload(attr.and_(*conditions))
+            return loader(attr)
+        return loader(attr.and_(*conditions))
 
     def _append_collection_limit(
         self,
@@ -700,6 +717,7 @@ class QueryOptimizer:
         rel_prop: RelationshipProperty[Any],
         related_model: type[Any],
         max_items: int | None,
+        extra_order: list[Any] | None = None,
     ) -> None:
         if max_items is None:
             return
@@ -709,6 +727,7 @@ class QueryOptimizer:
             related_model,
             max_items + 1,
             filter_conditions=list(conditions) if conditions else None,
+            extra_order=extra_order,
         )
         if limit_crit is not None:
             conditions.append(limit_crit)
@@ -765,7 +784,7 @@ class QueryOptimizer:
             max_items = resolve_max_items(strawberry_type, prefetch.relationship)
         self._append_collection_limit(conditions, rel_prop, related_model, max_items)
 
-        return self._selectinload_with_conditions(attr, conditions)
+        return self._relationship_loader_with_conditions(attr, conditions)
 
     def _get_strawberry_type_for_model(self, model: type[Any]) -> type[Any] | None:
         type_name = model.__name__
@@ -818,12 +837,11 @@ class QueryOptimizer:
                     else:
                         nested_strawberry_type = None
 
+                    extra_order: list[Any] | None = None
                     if relationship_configs and attr.property.key in relationship_configs:
-                        config = relationship_configs[attr.property.key]
-                        order_col = getattr(related_model, config["column"])
-                        attr.property.order_by = [
-                            order_col.desc() if config["direction"] == Ordering.DESC else order_col.asc()
-                        ]
+                        extra_order = self._clauses_from_relationship_config(
+                            related_model, relationship_configs[attr.property.key]
+                        )
 
                     # Edge override (RelationAccessFilter) wins over model-keyed ClassVar;
                     # never write the override into access_filters[related_model].
@@ -839,8 +857,11 @@ class QueryOptimizer:
                     from strawberry_alchemy.types.node_config import resolve_max_items
 
                     max_items = resolve_max_items(strawberry_type, field_name)
-                    self._append_collection_limit(conditions, attr.property, related_model, max_items)
-                    relationship_loader = self._selectinload_with_conditions(attr, conditions)
+                    self._append_collection_limit(
+                        conditions, attr.property, related_model, max_items, extra_order=extra_order
+                    )
+                    relationship_loader = self._relationship_loader_with_conditions(attr, conditions)
+                    strategy = "joinedload" if not attr.property.uselist else "selectinload"
 
                     nested_load_options = await self.build_query_with_selected_fields(
                         related_model,
@@ -855,7 +876,7 @@ class QueryOptimizer:
                     if _analyzer:
                         _analyzer.record_relationship(field_name)
                         _analyzer.record_load_strategy(
-                            field_name, "selectinload+acl" if criteria is not None else "selectinload"
+                            field_name, f"{strategy}+acl" if criteria is not None else strategy
                         )
 
         deferred_keys: list[str] = []
@@ -1004,6 +1025,7 @@ class QueryOptimizer:
                 else query.where(model.id == -1)
             )
 
+        joined_paths: set[str] = set()
         if filters:
             custom_filters = getattr(strawberry_type, "_custom_filters_registry", {}) if strawberry_type else {}
             builder = FilterBuilder(custom_filters=custom_filters)
@@ -1011,7 +1033,6 @@ class QueryOptimizer:
 
             if filter_expression is not None:
                 sorted_paths = sorted(builder.alias_map.keys(), key=lambda p: p.count("."))
-                joined_paths: set[str] = set()
 
                 for path in sorted_paths:
                     if path in joined_paths:
@@ -1046,28 +1067,13 @@ class QueryOptimizer:
 
         total_count = 0
         if return_total_count:
-            count_query = select(func.count()).select_from(query.subquery())
-            count_sql = "<compilation failed>"
-            if self.analyzer:
-                try:
-                    bind = self.session.bind
-                    if bind is None:
-                        raise RuntimeError("session has no bind")
-                    count_sql = str(
-                        count_query.compile(
-                            dialect=bind.dialect,
-                            compile_kwargs={"literal_binds": True},
-                        )
-                    )
-                except Exception:
-                    count_sql = "<compilation failed>"
-
+            count_query = self._count_statement(query, model)
             count_started = time.perf_counter()
             total_count = await self.session.scalar(count_query) or 0
             if self.analyzer:
                 self.analyzer.record_query(
                     "count",
-                    count_sql,
+                    self._sql_for_analyzer(count_query),
                     row_count=1,
                     duration_ms=(time.perf_counter() - count_started) * 1000,
                 )
@@ -1089,27 +1095,16 @@ class QueryOptimizer:
         if offset is not None:
             query = query.offset(offset)
 
-        data_sql = "<compilation failed>"
-        if self.analyzer:
-            try:
-                bind = self.session.bind
-                if bind is None:
-                    raise RuntimeError("session has no bind")
-                data_sql = str(
-                    query.compile(
-                        dialect=bind.dialect,
-                        compile_kwargs={"literal_binds": True},
-                    )
-                )
-            except Exception:
-                data_sql = "<compilation failed>"
-
         data_started = time.perf_counter()
         result_proxy = await self.session.execute(query)
         data_duration_ms = (time.perf_counter() - data_started) * 1000
 
+        needs_unique = self._needs_unique(annotations=bool(annotation_configs), filter_joins=bool(joined_paths))
+        if needs_unique:
+            result_proxy = result_proxy.unique()
+
         if annotation_configs:
-            rows = result_proxy.unique().all()
+            rows = result_proxy.all()
             result: list[Any] = []
             for row in rows:
                 instance = row[0]
@@ -1128,12 +1123,15 @@ class QueryOptimizer:
                     instance._optimizer_annotations[ann.resolved_attr] = raw_value
                 result.append(instance)
         else:
-            result = list(result_proxy.unique().scalars().all())
+            result = list(result_proxy.scalars().all())
+
+        if relationship_configs:
+            self._apply_relationship_order(result, raw_selected_fields, model, relationship_configs)
 
         if self.analyzer:
             self.analyzer.record_query(
                 "data",
-                data_sql,
+                self._sql_for_analyzer(query),
                 row_count=len(result),
                 duration_ms=data_duration_ms,
             )
@@ -1149,6 +1147,83 @@ class QueryOptimizer:
             selected_fields=raw_selected_fields if return_selected_fields else {},
             total_count=total_count if return_total_count else 0,
         )
+
+    @staticmethod
+    def _needs_unique(*, annotations: bool, filter_joins: bool) -> bool:
+        """``Result.unique()`` is required when filter joins or extra columns can duplicate parents.
+
+        To-one ``joinedload`` and ``selectinload`` do not duplicate root rows.
+        """
+        return annotations or filter_joins
+
+    def _sql_for_analyzer(self, statement: Any) -> str:
+        analyzer = self.analyzer
+        if analyzer is None or not analyzer.log_sql:
+            return "<sql logging disabled>"
+        try:
+            bind = self.session.bind
+            if bind is None:
+                raise RuntimeError("session has no bind")
+            return str(
+                statement.compile(
+                    dialect=bind.dialect,
+                    compile_kwargs={"literal_binds": True},
+                )
+            )
+        except Exception:
+            return "<compilation failed>"
+
+    def _count_statement(self, query: Any, model: type[Any]) -> Any:
+        """COUNT over distinct primary keys — not a wrap of the full entity SELECT."""
+        mapper = inspect(model)
+        pk_cols = list(mapper.primary_key)
+        if not pk_cols:
+            return select(func.count()).select_from(query.subquery())
+        try:
+            pk_query = query.with_only_columns(*pk_cols, maintain_column_froms=True).order_by(None)
+            return select(func.count()).select_from(pk_query.distinct().subquery())
+        except Exception:
+            return select(func.count()).select_from(query.subquery())
+
+    def _apply_relationship_order(
+        self,
+        items: list[Any],
+        selected_fields: dict[str, Any],
+        model: type[Any],
+        relationship_configs: dict[str, Any],
+    ) -> None:
+        if not items:
+            return
+        for field_name, subfields in selected_fields.items():
+            if not isinstance(subfields, dict):
+                continue
+            _, attr = self.get_model_attribute(model, field_name)
+            if attr is None or not self.is_relationship(attr):
+                continue
+            rel_prop = attr.property
+            related_model = rel_prop.mapper.class_
+            config = relationship_configs.get(rel_prop.key)
+            if config is not None and rel_prop.uselist:
+                column = config["column"]
+                reverse = config["direction"] == Ordering.DESC
+                for item in items:
+                    collection = getattr(item, rel_prop.key, None)
+                    if collection is None:
+                        continue
+                    try:
+                        collection.sort(key=lambda rel, col=column: getattr(rel, col), reverse=reverse)
+                    except (AttributeError, TypeError):
+                        continue
+            nested_items: list[Any] = []
+            for item in items:
+                related = getattr(item, rel_prop.key, None)
+                if related is None:
+                    continue
+                if rel_prop.uselist:
+                    nested_items.extend(related)
+                else:
+                    nested_items.append(related)
+            self._apply_relationship_order(nested_items, subfields, related_model, relationship_configs)
 
     def _dialect_name(self) -> str:
         bind = getattr(self.session, "bind", None)
