@@ -69,13 +69,9 @@ def test_mutation_union_schema_ok_and_err() -> None:
     assert ok_result.errors is None
     assert ok_result.data == {"create": {"value": "hi"}}
 
-    err_result = schema.execute_sync(
-        "mutation { create(fail: true) { ... on DomainError { code message details } } }"
-    )
+    err_result = schema.execute_sync("mutation { create(fail: true) { ... on DomainError { code message details } } }")
     assert err_result.errors is None
-    assert err_result.data == {
-        "create": {"code": "CONFLICT", "message": "exists", "details": {"field": "title"}}
-    }
+    assert err_result.data == {"create": {"code": "CONFLICT", "message": "exists", "details": {"field": "title"}}}
 
 
 def test_raise_result_and_graphql_error() -> None:
