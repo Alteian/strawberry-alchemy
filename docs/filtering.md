@@ -45,6 +45,23 @@ class PostFilter:
 PostOrder = order_input("title", "created_at", "published_on", name="PostOrder")
 ```
 
+### Generate from a SQLAlchemy model
+
+`filter_from_model` / `order_from_model` map mapped columns to the operator
+inputs above (relationships skipped; unknown types skipped with a warning).
+Use `extra=` for custom fields such as `title_search`:
+
+```python
+from strawberry_alchemy import filter_from_model, order_from_model
+
+PostFilter = filter_from_model(
+    Post,
+    exclude={"deleted_at"},
+    extra={"title_search": str | None},
+)
+PostOrder = order_from_model(Post, include={"title", "created_at", "updated_at"})
+```
+
 `order_input(*fields)` builds a Strawberry input of `Ordering` fields for
 `resolve_list` / `resolve_connection` / `list_field` / `connection_field`.
 See [Utility resolvers](utility-resolvers.md).

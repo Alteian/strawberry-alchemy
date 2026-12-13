@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-import strawberry
+from strawberry_alchemy import filter_from_model, order_from_model
 
-from strawberry_alchemy import StringFilter, filter_input, order_input
-from strawberry_alchemy.filtering import IDFilter
+from .models import Post
 
+PostFilter = filter_from_model(
+    Post,
+    exclude={"deleted_at"},
+    extra={"title_search": str | None},
+)
 
-@filter_input
-class PostFilter:
-    title: StringFilter | None = strawberry.UNSET
-    body: StringFilter | None = strawberry.UNSET
-    user_id: IDFilter | None = strawberry.UNSET
-    title_search: str | None = strawberry.UNSET
-
-
-PostOrder = order_input("title", "created_at", "updated_at", name="PostOrder")
+PostOrder = order_from_model(
+    Post,
+    include={"title", "created_at", "updated_at"},
+    name="PostOrder",
+)

@@ -1,4 +1,5 @@
 from .access_control import AccessControlFilter, MaxItems, RelationAccessFilter
+from .codegen import filter_from_model, order_from_model
 from .filter_builder import FilterBuilder
 from .inputs import (
     BooleanFilter,
@@ -27,6 +28,8 @@ __all__ = (
     "MaxItems",
     "RelationAccessFilter",
     "StringFilter",
+    "filter_from_model",
     "filter_input",
+    "order_from_model",
     "order_input",
 )

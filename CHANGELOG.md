@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] — 2026-12-13
+
+### Added
+
+- **Filter / order codegen** — `filter_from_model` / `order_from_model` build
+  Strawberry inputs from SQLAlchemy mapped columns (`extra=` for custom fields).
+- **GraphQL Result mapping** — `DomainErrorGQL`, `mutation_union`, `map_result`,
+  `domain_error_type`, `graphql_error_from_domain`, `raise_result`.
+- **Atomicity / outbox** — `atomic`, `run_atomic`, `AtomicUnitOfWork`,
+  `OutboxSink`, `CallbackOutbox` for same-transaction writes + domain events.
+
+### Docs
+
+- Filtering codegen; architecture atomicity + GraphQL Result sections; blog
+  example uses codegen filters and `create_post_atomic`.
+
 ## [0.12.0] — 2026-12-13
 
 ### Added
@@ -459,7 +475,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Schema module** — `BaseSchema` Pydantic base with `dump_for_db()`, `to_type()`, and skip-unloaded-relationships validator.
 - **CI workflow** — lint, test, build via GitHub Actions.
 
-[Unreleased]: https://github.com/Alteian/strawberry-alchemy/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/Alteian/strawberry-alchemy/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/Alteian/strawberry-alchemy/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/Alteian/strawberry-alchemy/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/Alteian/strawberry-alchemy/compare/v0.8.0...v0.8.1

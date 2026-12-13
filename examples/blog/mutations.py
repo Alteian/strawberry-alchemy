@@ -4,13 +4,27 @@ import strawberry
 from strawberry.relay import GlobalID
 from strawberry.types import Info
 
-from strawberry_alchemy import mutation_node
+from strawberry_alchemy import (
+    AggregateRoot,
+    AtomicUnitOfWork,
+    CallbackOutbox,
+    DomainError,
+    DomainErrorGQL,
+    DomainEvent,
+    err,
+    map_result,
+    mutation_node,
+    mutation_union,
+    ok,
+)
 from strawberry_alchemy.permissions import IsAuthenticated, OwnerPermission, prepare_mutation_resources
 
 from .deletion import PostDeletionHandler
 from .repositories import PostRepository
 from .schemas import PostSchema
 from .types import PostType
+
+CreatePostResult = mutation_union(PostType, DomainErrorGQL, name="CreatePostResult")
 
 
 @strawberry.input
@@ -43,6 +57,38 @@ class PostMutations:
             resolved = await mutation_node(info, PostType, created.id)
         assert resolved is not None
         return resolved
+
+    @strawberry.mutation
+    async def create_post_atomic(self, info: Info, input: CreatePostInput) -> CreatePostResult:
+        """Architecture-style create: same-TX outbox + Result → union mapping."""
+        if not input.title.strip():
+            return map_result(
+                err(DomainError("VALIDATION", "title required")),
+                ok=lambda node: node,
+            )
+
+        session = await info.context.get_session()
+        user = await info.context.identity
+        schema = PostSchema.from_input(input, user_id=user.id)
+        outbox_events: list[DomainEvent] = []
+
+        async def _sink(_session: object, events: object) -> None:
+            outbox_events.extend(events)  # type: ignore[arg-type]
+
+        aggregate = AggregateRoot()
+        async with AtomicUnitOfWork(session, outbox=CallbackOutbox(_sink)) as uow:
+            created = await PostRepository(session).create(schema=schema, should_commit=False)
+            aggregate.id = created.id
+            aggregate.record(DomainEvent("PostCreated", aggregate_id=created.id, payload={"title": created.title}))
+            uow.collect_from(aggregate)
+            await uow.commit()
+
+        assert len(outbox_events) == 1
+
+        async with info.context.db_execution_lock:
+            resolved = await mutation_node(info, PostType, created.id)
+        assert resolved is not None
+        return map_result(ok(resolved), ok=lambda node: node)
 
     @strawberry.mutation
     async def update_post(self, info: Info, input: UpdatePostInput) -> PostType:

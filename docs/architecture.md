@@ -90,6 +90,62 @@ gateway = ExtensionPoint("payment_gateway").resolve()
 | `@with_db_lock` | Hold `info.context.db_execution_lock` |
 | `@after_write_resolve(NodeType)` | After write, return optimizer-backed node |
 
+## Atomicity and outbox
+
+Same-transaction helpers (no sagas). Prefer `@transactional` for single
+use-cases; use these for multi-step work and domain-event outbox rows:
+
+```python
+from strawberry_alchemy import (
+    AggregateRoot,
+    AtomicUnitOfWork,
+    CallbackOutbox,
+    DomainEvent,
+    atomic,
+    run_atomic,
+)
+
+async with atomic(session):
+    await repo.create(schema, should_commit=False)
+
+await run_atomic(session, op_a, op_b)
+
+async def write_outbox(session, events):
+    ...  # insert rows in the same TX
+
+async with AtomicUnitOfWork(session, outbox=CallbackOutbox(write_outbox)) as uow:
+    await repo.create(schema, should_commit=False)
+    uow.collect_from(aggregate)  # or uow.collect(*events)
+    await uow.commit()  # outbox.append then session.commit
+```
+
+## GraphQL Result mapping
+
+Map `Result` / `DomainError` into schema unions (expected failures) or
+`errors[]` extensions (unexpected):
+
+```python
+from strawberry_alchemy import (
+    DomainError,
+    DomainErrorGQL,
+    err,
+    map_result,
+    mutation_union,
+    ok,
+    raise_result,
+)
+
+CreatePostResult = mutation_union(PostType, DomainErrorGQL, name="CreatePostResult")
+
+@strawberry.mutation
+async def create_post(...) -> CreatePostResult:
+    result = await use_case(...)
+    return map_result(result, ok=lambda post: post)
+
+# Unexpected / invariant failures:
+raise_result(err(DomainError("INVARIANT", "broken state")))
+```
+
 ## Preparation
 
 ```python

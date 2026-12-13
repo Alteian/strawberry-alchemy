@@ -50,8 +50,10 @@ See [Analytics and extensions](analytics.md).
 | `AggregateRoot` / `DomainEvent` | DDD event collection |
 | `MessageBus` / `@command_handler` / `@query_handler` | In-process CQRS |
 | `UnitOfWork` / `AdapterContext` / `Port` | Hexagonal session + context |
+| `atomic` / `run_atomic` / `AtomicUnitOfWork` / `OutboxSink` / `CallbackOutbox` | Same-TX atomicity + outbox |
 | `FeatureRegistry` / `ExtensionPoint` / `@feature_required` | SPLE variability |
 | `Ok` / `Err` / `Result` / `DomainError` / `MutationOutcome` | Typed outcomes |
+| `DomainErrorGQL` / `mutation_union` / `map_result` / `raise_result` | Result → GraphQL |
 | `@transactional` / `@with_db_lock` / `@after_write_resolve` | Boundary decorators |
 | `prepare_command` / `prepare_mutation` / `resolve_actor` | GraphQL → use-case prep |
 
@@ -174,6 +176,8 @@ await optimizer.optimize_query(
 | `JSONFilter` | JSONB containment / key operators |
 | `filter_input` | Decorator: `@strawberry.input` + inject `AND` / `OR` |
 | `order_input` | `order_input(*fields, name=…)` → Strawberry `Ordering` input |
+| `filter_from_model` | Build a filter input from a SQLAlchemy mapped model |
+| `order_from_model` | Build an order input from a model's column names |
 
 ```python
 RelationAccessFilter(access_filter, *, foreign_key: str | None = None)

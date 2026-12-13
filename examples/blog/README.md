@@ -17,14 +17,14 @@ Uses SQLite-friendly declarative models (the library `Base` is PostgreSQL-orient
 |---|---|
 | `models.py` | SQLAlchemy `Post` / `Comment` |
 | `access_filters.py` | `AccessControlFilter` |
-| `filters.py` | `@filter_input` + `order_input` |
+| `filters.py` | `filter_from_model` / `order_from_model` (+ `title_search` extra) |
 | `schemas.py` | `BaseSchema` DTOs |
 | `repositories.py` | ClassVar `BaseRepository` subclasses |
 | `deletion.py` | Cascade comments on post delete |
 | `types.py` | `BaseNodeType` + `optimize_field` / `CUSTOM_FILTERS` |
 | `queries.py` | `node_field` / `list_field` / `connection_field` |
-| `mutations.py` | CRUD + `mutation_node` / `prepare_mutation_resources` |
-| `context.py` / `schema.py` | `AlchemyContext`-shaped context + schema assembly |
+| `mutations.py` | CRUD + `mutation_node`; `create_post_atomic` (AtomicUnitOfWork/outbox + Result union) |
+| `context.py` / `schema.py` | `AlchemyContext`-shaped context + schema assembly (analytics wiring commented) |
 
 ## Run the tests that cover this example
 

@@ -1,5 +1,12 @@
 """Architecture helpers: DDD, CQRS, Hexagonal, SPLE, and typed results."""
 
+from strawberry_alchemy.architecture.atomicity import (
+    AtomicUnitOfWork,
+    CallbackOutbox,
+    OutboxSink,
+    atomic,
+    run_atomic,
+)
 from strawberry_alchemy.architecture.cqrs import (
     Command,
     CommandMeta,
@@ -46,6 +53,8 @@ from strawberry_alchemy.architecture.sple import (
 __all__ = (
     "AdapterContext",
     "AggregateRoot",
+    "AtomicUnitOfWork",
+    "CallbackOutbox",
     "Command",
     "CommandMeta",
     "DomainError",
@@ -60,11 +69,13 @@ __all__ = (
     "MutationOutcome",
     "Ok",
     "OutboundPort",
+    "OutboxSink",
     "Port",
     "Query",
     "Result",
     "UnitOfWork",
     "ValueObject",
+    "atomic",
     "command_handler",
     "err",
     "feature_required",
@@ -75,5 +86,6 @@ __all__ = (
     "query_handler",
     "reset_command_bus",
     "reset_feature_registry",
+    "run_atomic",
     "unit_of_work",
 )

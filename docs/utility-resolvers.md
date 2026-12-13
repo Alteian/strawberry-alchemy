@@ -36,7 +36,7 @@ those GraphQL arguments.
 
 ```python
 import strawberry
-from strawberry_alchemy import StringFilter, filter_input, order_input
+from strawberry_alchemy import StringFilter, filter_from_model, filter_input, order_input
 from strawberry_alchemy.filtering import IDFilter
 
 
@@ -48,6 +48,9 @@ class PostFilter:
 
 
 PostOrder = order_input("title", "created_at", "updated_at", name="PostOrder")
+
+# Or generate from a SQLAlchemy model (see Filtering):
+# PostFilter = filter_from_model(Post, extra={"title_search": str | None})
 ```
 
 `@filter_input` is a drop-in for `@strawberry.input` that injects recursive
@@ -55,6 +58,7 @@ PostOrder = order_input("title", "created_at", "updated_at", name="PostOrder")
 
 `order_input(*fields)` builds a Strawberry input whose fields are
 `Ordering | None`, matching `QueryOptimizer.process_order`.
+`filter_from_model` / `order_from_model` generate the same shapes from mapped columns.
 
 ## Context Protocol
 
